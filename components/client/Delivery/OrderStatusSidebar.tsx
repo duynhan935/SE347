@@ -2,7 +2,7 @@
 import { orderApi } from "@/lib/api/orderApi";
 import { paymentApi } from "@/lib/api/paymentApi";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { Order, PaymentStatus } from "@/types/order.type";
+import { Order } from "@/types/order.type";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -44,7 +44,7 @@ export const OrderStatusSidebar = ({
     const [isPaymentSuccess, setIsPaymentSuccess] = useState(false);
     
     // Check if payment is needed
-    const paymentStatus = order?.paymentStatus?.toLowerCase() as PaymentStatus | undefined;
+    const paymentStatus = order?.paymentStatus?.toLowerCase();
     // Only show payment section if paymentStatus exists and is explicitly "pending" or "unpaid"
     // If paymentStatus is "paid", "completed", or "refunded", don't show payment form
     // If paymentStatus is undefined/null, don't show payment form (order might already be paid)

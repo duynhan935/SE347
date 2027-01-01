@@ -14,14 +14,13 @@ import { useWalletNotifications } from "@/lib/hooks/useWalletNotifications";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useNotificationStore } from "@/stores/useNotificationStore";
 import { OrderStatus } from "@/types/order.type";
-import { formatDateTime } from "@/lib/formatters";
-import { Bell } from "lucide-react";
+import { Bell, DollarSign } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export function NotificationBell() {
     const { user, isAuthenticated } = useAuthStore();
-    const { notifications, markAsRead, markAllAsRead, unreadCount, initializeFromOrders } = useNotificationStore();
+    const { notifications, markAsRead, markAllAsRead, initializeFromOrders } = useNotificationStore();
     const checkIntervalRef = useRef<NodeJS.Timeout | null>(null);
     const initializedRef = useRef(false);
 
@@ -29,8 +28,6 @@ export function NotificationBell() {
     useWalletNotifications({
         userId: user?.id || null,
         userRole: user?.role,
-        isAuthenticated,
-    });
         isAuthenticated,
     });
 
@@ -246,11 +243,11 @@ export function NotificationBell() {
                     )}
                 </div>
 
-                {notifications.length === 0 ? (
+                {displayNotifications.length === 0 ? (
                     <div className="p-6 text-center text-sm text-gray-500 dark:text-gray-400">No notifications</div>
                 ) : (
                     <>
-                        {orderNotifications.map((notif) => (
+                        {displayNotifications.map((notif) => (
                             <DropdownMenuItem
                                 key={notif.id}
                                 className={`flex flex-col items-start p-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 ${
@@ -259,17 +256,18 @@ export function NotificationBell() {
                                 onClick={() => {
                                     markAsRead(notif.id);
                                     setIsOpen(false);
-                                    if (notif.orderId) {
-                                        window.location.href = `/orders/${notif.orderId}`;
-                                    }
+                                    const link = getNotificationLink(notif);
+                                    if (link) window.location.href = link;
                                 }}
                             >
                                 <div className="flex items-start justify-between w-full">
                                     <div className="flex-1">
                                         <p className={`text-sm font-medium ${!notif.read ? "font-bold" : ""}`}>
+                                            {getNotificationIcon(notif.type)}
                                             {notif.title}
                                         </p>
                                         <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{notif.message}</p>
+                                        {notif.amount != null && <p>{formatCurrency(notif.amount)}</p>}
                                         {notif.restaurantName && (
                                             <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
                                                 Restaurant: {notif.restaurantName}
@@ -294,32 +292,6 @@ export function NotificationBell() {
                                         }}
                                     >
                                         View order details →
-                                    </Link>
-                                )}
-                                {notif.roomId && (
-                                    <Link
-                                        href="/messages"
-                                        className="text-xs text-[#EE4D2D] hover:text-[#EE4D2D]/80 mt-2 font-medium"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            markAsRead(notif.id);
-                                            setIsOpen(false);
-                                        }}
-                                    >
-                                        View message →
-                                    </Link>
-                                )}
-                                {notif.roomId && (
-                                    <Link
-                                        href="/messages"
-                                        className="text-xs text-[#EE4D2D] hover:text-[#EE4D2D]/80 mt-2 font-medium"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            markAsRead(notif.id);
-                                            setIsOpen(false);
-                                        }}
-                                    >
-                                        View message →
                                     </Link>
                                 )}
                             </DropdownMenuItem>

@@ -2,17 +2,16 @@
 
 A modern, multi-role restaurant ordering web app built with Next.js (App Router) — featuring a customer storefront, real-time chat and notifications, Stripe card payments, and dedicated dashboards for merchants and admins.
 
-## 1) Title & Description
+This team repository contains the Next.js frontend. A separate gateway supplies REST data, authentication and real-time events. A successful build checks the frontend independently of the gateway.
 
-**RestaurantWeb** is a full-featured front-end for a food ordering platform. It supports browsing restaurants and food, managing carts and checkout, paying by card via Stripe, tracking orders, and enabling real-time communication between customers and restaurants.
+## Follow an order
 
-## 2) Introduction
+1. The customer pages under [app/(client)](app/%28client%29) use the [cart store](stores/cartStore.ts) and [API clients](lib/api).
+2. [Runtime configuration](lib/config/publicRuntime.ts) defaults to `http://localhost:8080/api`. [Axios](lib/axios.ts) sends credentials and handles token refresh. Configure the gateway and the order socket endpoints for the same test environment.
+3. [OrderStatusSidebar](components/client/Delivery/OrderStatusSidebar.tsx) checks the payment status before showing payment controls. Use Stripe test keys for card payments.
+4. [NotificationBell](components/notifications/NotificationBell.tsx) combines order and wallet events. Its menu and unread badge use the same filtered notifications from the [store](stores/useNotificationStore.ts).
 
-Online food ordering experiences often split into separate apps for customers, merchants, and administrators. This project brings those experiences into a single, cohesive Next.js application with role-aware routing, shared UI primitives, and real-time events (chat, order updates, notifications).
-
-The app is designed to work with a backend gateway (REST + SSE + WebSockets) and can be configured for local development or containerized environments.
-
-## 3) Key Features
+## Key Features
 
 - 🛍️ **Customer storefront**: browse restaurants/foods, search, view details, and manage a shopping cart.
 - 💳 **Stripe card checkout**: card payment flow powered by Stripe Elements.
@@ -24,44 +23,30 @@ The app is designed to work with a backend gateway (REST + SSE + WebSockets) and
 - 🔐 **Authentication**: JWT access tokens with automatic refresh handling via Axios interceptors.
 - 🎨 **Component system**: Tailwind CSS + shadcn/ui + Radix primitives.
 
-## 4) Overall Architecture
+## Architecture
 
 ### Tech Stack
 
 - **Framework**: Next.js 15 (App Router), React 19, TypeScript
 - **Styling/UI**: Tailwind CSS v4, shadcn/ui, Radix UI, Lucide icons
 - **State**: Zustand stores (auth, cart, chat, location, products, notifications, etc.)
-- **Networking**: Axios (with credentials + auth refresh), Next.js Route Handlers for small proxy endpoints
+- **Networking**: Axios (with credentials + auth refresh)
 - **Real-time**:
     - SSE (EventSource) for notifications
     - WebSockets via SockJS + STOMP for chat and order status streams
     - socket.io-client for order notification channels
 - **Payments**: Stripe Elements (`@stripe/react-stripe-js`, `@stripe/stripe-js`)
 
-## 5) Installation
+## Installation
 
 ### Prerequisites
 
 - Node.js **18.18+** (or Node.js 20+ recommended)
 - npm (comes with Node.js)
 
-### Setup
+Install from the lockfile with `npm ci`. Create `.env.local` from the settings below. The repository does not ship an environment template.
 
-1. Install dependencies:
-
-    ```bash
-    npm install
-    ```
-
-2. Create your local env file:
-
-    ```bash
-    copy .env.example .env.local
-    ```
-
-3. Update `.env.local` values (see the template below).
-
-## 6) Running the Project
+## Running the Project
 
 ### Development
 
@@ -78,13 +63,13 @@ npm run build
 npm run start
 ```
 
-### Validate (typecheck + lint + build)
+### Validate (generate Next.js types, typecheck, lint and build)
 
 ```bash
 npm run validate
 ```
 
-## 7) Environment Configuration
+## Environment Configuration
 
 Create `.env.local` in the project root.
 
@@ -132,7 +117,7 @@ Notes:
     - `NEXT_PUBLIC_API_BASE_URL` (alias of `NEXT_PUBLIC_API_URL`)
     - `NEXT_PUBLIC_API_ORIGIN` (alias of `NEXT_PUBLIC_BACKEND_ORIGIN`)
 
-## 8) Folder Structure
+## Folder Structure
 
 ```text
 app/                          Next.js App Router routes, layouts, and route groups
@@ -140,7 +125,6 @@ app/                          Next.js App Router routes, layouts, and route grou
     (admin)/                    Admin layouts and admin routes
     (client)/                   Customer-facing routes (home, restaurants, cart, payment, etc.)
     merchant/                   Merchant dashboard routes (orders/messages/manage/reports/wallet)
-    api/                        Next.js Route Handlers (lightweight proxy endpoints)
 
 components/                   Shared + feature components
     auth/                       Auth providers, guards, auth UI
@@ -162,10 +146,9 @@ types/                        Shared TypeScript types (orders, chat, restaurants
 assets/                       Static assets used by the UI
 public/                       Publicly served static files
 constants/                    App constants and icon/image registries
-fake-data/                    Mock data used for UI development
 ```
 
-## 9) Contribution Guidelines
+## Contribution Guidelines
 
 We welcome contributions! 🚀
 
@@ -195,15 +178,14 @@ We welcome contributions! 🚀
 
 4. Write clear PR descriptions and link related issues.
 
-## 10) License
+## License
 
 MIT License.
 
 If you plan to open-source this repository, consider adding a `LICENSE` file at the root with the MIT text.
 
-## 11) Roadmap
+## Roadmap
 
-- ✅ Add a complete `.env.example` and documented deployment profiles (local vs. Docker).
 - 🧪 Add automated testing (unit + component + e2e) and CI pipelines.
 - ♿ Improve accessibility (ARIA coverage, keyboard navigation, color contrast).
 - 🌍 Add i18n (route-based locales, translation management).
